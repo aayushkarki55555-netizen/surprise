@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Be My Valentine? 💕</title>
+    <style>
+        /* --- 1. CORE & RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* ABSOLUTE LOCK */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed; /* Prevents scroll bounce on mobile */
+        }
+
+        /* --- 2. SMOOTH ANIMATED BG --- */
+        .bg-gradient {
+            position: absolute;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4, #ffecd2, #a18cd1);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- 3. THE FLOATING CARD --- */
+        .glass-card {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 3rem 2rem;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.8);
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+            animation: floatCard 6s ease-in-out infinite;
+        }
+
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .message {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 25px;
+        }
+
+        .timer-text {
+            font-size: 0.85rem;
+            color: #e84393;
+            font-style: italic;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        /* --- 4. BUTTONS (SMOOTH ANIMATIONS) --- */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            height: 60px; /* Locks layout height */
+        }
+
+        button {
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            color: white;
+            z-index: 20;
+        }
+        
+        .yes-btn:hover {
+            transform: scale(1.1) rotate(-3deg);
+            box-shadow: 0 15px 30px rgba(255, 117, 140, 0.4);
+        }
+
+        .no-btn {
+            background: #f1f2f6;
+            color: #2f3542;
+            z-index: 100; /* Always on top */
+            white-space: nowrap; /* Never wrap text */
+            /* The Smooth Glide Transition */
+            transition: left 0.4s cubic-bezier(0.25, 1, 0.5, 1), 
+                        top 0.4s cubic-bezier(0.25, 1, 0.5, 1), 
+                        transform 0.2s ease;
+        }
+
+        /* --- 5. THE TRAP & CELEBRATION --- */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .modal {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            box-shadow: 0 0 50px rgba(232, 67, 147, 0.5);
+            animation: popUp 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popUp {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient"></div>
+
+    <div class="glass-card">
+        <h1>💕 Hey Kiddo... 💕</h1>
+        <p class="message">
+            I was just wondering... 😅<br><br>
+            Every time you laugh at my jokes (even the lame ones), my heart goes 📈<br><br>
+            <b>Will you be my Valentine? 👉👈</b>
+        </p>
+
+        <p class="timer-text" id="timer">POV: You've been staring at this for 0s... just say yes 😌</p>
+
+        <div class="btn-group">
+            <button class="yes-btn" onclick="handleYes()">YES! 💖</button>
+            <button class="no-btn" id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="trapModal">
+        <div class="modal">
+            <h2 style="color: #d63384; margin-bottom: 15px;">🛑 HOLD UP 🛑</h2>
+            <p style="margin-bottom: 20px; line-height: 1.5; color: #555;">
+                Listen kiddo... I think we both know where this is going 😌<br><br>
+                You've chased this button 10 times.<br>
+                The universe is speaking.<br><br>
+                <b>You HAVE to say YES! 💕</b>
+            </p>
+            <button class="yes-btn" onclick="closeTrap()">Okay fine 🙄</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="celebration" style="background: radial-gradient(circle, #fff 0%, #ffdde1 100%);">
+        <div style="text-align: center;">
+            <div style="font-size: 5rem; animation: bounce 2s infinite;">💌</div>
+            <h1 style="color: #d63384; margin: 20px 0; font-size: 3rem;">SHE SAID YES! 🎉</h1>
+            <p style="font-size: 1.3rem; color: #444;">
+                NOT ME CRYING RN 😭💕<br>
+                Congrats to us, kiddo. 🌟<br>
+                (We are literally the main characters)
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const trapModal = document.getElementById('trapModal');
+        const celebration = document.getElementById('celebration');
+        const timerText = document.getElementById('timer');
+        
+        let clickCount = 0;
+        const CLICK_LIMIT = 10;
+
+        // Timer
+        let seconds = 0;
+        setInterval(() => {
+            seconds++;
+            timerText.innerText = `POV: You've been staring at this for ${seconds}s... just say yes 😌`;
+        }, 1000);
+
+        // Funny Messages
+        const messages = [
+            "Wait... reconsider 👀",
+            "Not the rejection arc 😭",
+            "This wasn't in the script",
+            "My therapist will hear about this",
+            "But we're soulmates? 🤨",
+            "The delulu is not the solulu",
+            "Kiddo please... 🥺👉👈",
+            "I made you a website! 🌐",
+            "Just one chance? 🙏",
+            "Okay enough playing hard to get"
+        ];
+
+        // --- THE PERFECT MOVE LOGIC ---
+        function moveButton() {
+            if (clickCount >= CLICK_LIMIT) {
+                trapModal.style.display = 'flex';
+                noBtn.style.display = 'none';
+                return;
+            }
+
+            // 1. UPDATE TEXT FIRST
+            noBtn.innerText = messages[clickCount % messages.length];
+
+            // 2. FORCE BROWSER TO CALCULATE NEW SIZE
+            // We need to know how big the button IS NOW with the new text
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            // 3. GET WINDOW BOUNDARIES
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+
+            // 4. DEFINE SAFE ZONE (Keep 30px away from edges)
+            const padding = 30;
+            
+            // 5. CALCULATE MAX POSITIONS based on NEW button size
+            const maxLeft = windowWidth - btnWidth - padding;
+            const maxTop = windowHeight - btnHeight - padding;
+
+            // 6. GENERATE RANDOM COORDINATES
+            // Ensure we don't go below padding (left/top) or above max (right/bottom)
+            const randomLeft = Math.max(padding, Math.random() * maxLeft);
+            const randomTop = Math.max(padding, Math.random() * maxTop);
+
+            // 7. APPLY MOVEMENT
+            noBtn.style.position = 'fixed'; // Escape the flex container
+            noBtn.style.left = randomLeft + 'px';
+            noBtn.style.top = randomTop + 'px';
+
+            // 8. ADD SHAKE EFFECT
+            noBtn.style.transform = `rotate(${Math.random() * 20 - 10}deg) scale(0.9)`;
+            setTimeout(() => {
+                noBtn.style.transform = 'rotate(0) scale(1)';
+            }, 200);
+
+            clickCount++;
+        }
+
+        // --- EVENT LISTENERS ---
+        // Desktop: Hover
+        noBtn.addEventListener('mouseover', moveButton);
+        
+        // Mobile: Touch (Prevent default click to stop it from working)
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // Fallback Click
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // --- CELEBRATION LOGIC ---
+        function handleYes() {
+            celebration.style.display = 'flex';
+            
+            // Create Confetti
+            for(let i=0; i<50; i++) {
+                createConfetti(i * 50); // Staggered start
+            }
+        }
+
+        function closeTrap() {
+            trapModal.style.display = 'none';
+        }
+
+        // Smooth CSS Confetti
+        function createConfetti(delay) {
+            setTimeout(() => {
+                const conf = document.createElement('div');
+                conf.innerText = ['❤️','✨','🎉','💕'][Math.floor(Math.random()*4)];
+                conf.style.position = 'fixed';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = '-10vh'; // Start above screen
+                conf.style.fontSize = Math.random() * 20 + 20 + 'px';
+                conf.style.zIndex = '5000';
+                conf.style.transition = 'top 3s cubic-bezier(0.25, 1, 0.5, 1), opacity 3s, transform 3s';
+                document.body.appendChild(conf);
+
+                // Animate falling
+                setTimeout(() => {
+                    conf.style.top = '110vh';
+                    conf.style.opacity = '0';
+                    conf.style.transform = `rotate(${Math.random() * 720}deg)`;
+                }, 50);
+
+                // Cleanup
+                setTimeout(() => conf.remove(), 3500);
+            }, delay);
+        }
+    </script>
+</body>
+</html>
